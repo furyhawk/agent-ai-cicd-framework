@@ -1,18 +1,17 @@
 """Authentication routes — login, register, token refresh."""
 
+import bcrypt as _bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-import bcrypt as _bcrypt
 
-from shared.database import get_session
-from shared.schemas import LoginRequest, TokenResponse, UserCreate, UserOut
-from shared.exceptions import ConflictError, UnauthorizedError, ValidationError
-from services.agent_core.utils.jwt_utils import create_access_token, verify_token
+from services.agent_core.models import User
 from services.agent_core.utils.audit_logger import log_event
 from services.agent_core.utils.dependencies import get_token_payload
-from shared.schemas import TokenPayload
-from services.agent_core.models import User
+from services.agent_core.utils.jwt_utils import create_access_token, verify_token
+from shared.database import get_session
+from shared.exceptions import ConflictError, UnauthorizedError, ValidationError
+from shared.schemas import LoginRequest, TokenPayload, TokenResponse, UserCreate, UserOut
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 

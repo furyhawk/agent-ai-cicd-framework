@@ -1,26 +1,25 @@
 """Shared test fixtures for all microservice tests."""
 
-import os
 import asyncio
+import os
+from typing import AsyncGenerator
+
 import pytest
 import pytest_asyncio
-
-from typing import AsyncGenerator
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
-    AsyncEngine,
 )
-
-from shared.database import Base, get_session
 
 # ── Import ALL model classes so they register on Base.metadata ────────────
 # Without these imports, Base.metadata.create_all creates zero tables.
-from services.agent_core.models import User, Task          # noqa: F401
-from services.audit_service.models import AuditLog          # noqa: F401
-from services.workflow_manager.models import Workflow       # noqa: F401
+from services.agent_core.models import Task, User  # noqa: F401
+from services.audit_service.models import AuditLog  # noqa: F401
+from services.workflow_manager.models import Workflow  # noqa: F401
+from shared.database import Base, get_session
 
 # ── Test database ──────────────────────────────────────────────────────────
 TEST_DATABASE_URL: str = os.getenv(

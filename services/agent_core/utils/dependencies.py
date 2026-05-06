@@ -3,8 +3,8 @@
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from shared.schemas import TokenPayload
 from services.agent_core.utils.jwt_utils import verify_token
+from shared.schemas import TokenPayload
 
 _security = HTTPBearer()
 

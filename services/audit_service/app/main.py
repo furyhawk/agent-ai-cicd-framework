@@ -2,11 +2,11 @@
 
 import logging
 import os
-
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
-from shared.database import init_db, close_db
+from fastapi import FastAPI
+
+from shared.database import close_db, init_db
 from shared.exceptions import register_error_handlers
 from shared.schemas import HealthStatus
 

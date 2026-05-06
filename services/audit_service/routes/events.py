@@ -4,13 +4,13 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import select, func, and_
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from services.audit_service.models import AuditLog
 from shared.database import get_session
 from shared.exceptions import ValidationError
 from shared.schemas import AuditEvent, AuditLogEntry, PaginatedResponse
-from services.audit_service.models import AuditLog
 
 logger = logging.getLogger(__name__)
 

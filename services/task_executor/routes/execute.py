@@ -7,10 +7,10 @@ from fastapi import APIRouter, Body, Depends
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.database import get_session
-from shared.schemas import TaskOut, TaskStatus, TokenPayload
 from services.agent_core.utils.dependencies import get_token_payload
 from services.task_executor.models import Task
+from shared.database import get_session
+from shared.schemas import TaskOut, TaskStatus, TokenPayload
 
 logger = logging.getLogger(__name__)
 

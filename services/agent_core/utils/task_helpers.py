@@ -1,7 +1,7 @@
 """Helper to convert ORM Task to Pydantic TaskOut schema."""
 
-from shared.schemas import TaskOut
 from services.agent_core.models import Task
+from shared.schemas import TaskOut
 
 
 def task_to_schema(task: Task) -> TaskOut:

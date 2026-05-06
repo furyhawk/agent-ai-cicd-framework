@@ -1,15 +1,15 @@
 """Task executor service: picks up tasks and simulates execution."""
 
-from contextlib import asynccontextmanager
 import logging
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Depends
+from fastapi import Depends, FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.database import init_db, close_db, get_session
+from shared.database import close_db, get_session, init_db
 from shared.exceptions import register_error_handlers
 from shared.schemas import HealthStatus, TaskOut, TaskStatus
 

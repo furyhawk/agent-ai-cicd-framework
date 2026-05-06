@@ -1,9 +1,13 @@
 """Task CRUD routes."""
 
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from services.agent_core.models import Task
+from services.agent_core.utils.audit_logger import log_event
+from services.agent_core.utils.dependencies import get_token_payload
+from services.agent_core.utils.task_helpers import task_to_schema
 from shared.database import get_session
 from shared.exceptions import NotFoundError
 from shared.schemas import (
@@ -12,10 +16,6 @@ from shared.schemas import (
     TaskOut,
     TokenPayload,
 )
-from services.agent_core.models import Task
-from services.agent_core.utils.audit_logger import log_event
-from services.agent_core.utils.dependencies import get_token_payload
-from services.agent_core.utils.task_helpers import task_to_schema
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
 

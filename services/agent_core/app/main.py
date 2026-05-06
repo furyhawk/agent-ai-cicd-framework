@@ -1,16 +1,15 @@
 """Agent-core FastAPI application: auth and task management."""
 
-import os
 import logging
-
-from fastapi import FastAPI
+import os
 from contextlib import asynccontextmanager
 
-from shared.database import init_db, close_db
-from shared.exceptions import register_error_handlers
-from shared.schemas import HealthStatus
+from fastapi import FastAPI
 
 from services.agent_core.utils.rate_limiter import RateLimitMiddleware
+from shared.database import close_db, init_db
+from shared.exceptions import register_error_handlers
+from shared.schemas import HealthStatus
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("agent-core")
