@@ -1,0 +1,93 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentic-postgres
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentic_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-agentic_cicd}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agentic} -d ${POSTGRES_DB:-agentic_cicd}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Agent Core ────────────────────────────────────────────────────────────
+  agent_core:
+    build:
+      context: .
+      dockerfile: services/agent_core/Dockerfile
+    container_name: agentic-agent-core
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: agent-core
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentic}:${POSTGRES_PASSWORD:-agentic_secret}@postgres:5432/${POSTGRES_DB:-agentic_cicd}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Task Executor ─────────────────────────────────────────────────────────
+  task_executor:
+    build:
+      context: .
+      dockerfile: services/task_executor/Dockerfile
+    container_name: agentic-task-executor
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: task-executor
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentic}:${POSTGRES_PASSWORD:-agentic_secret}@postgres:5432/${POSTGRES_DB:-agentic_cicd}
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Workflow Manager ──────────────────────────────────────────────────────
+  workflow_manager:
+    build:
+      context: .
+      dockerfile: services/workflow_manager/Dockerfile
+    container_name: agentic-workflow-manager
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: workflow-manager
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentic}:${POSTGRES_PASSWORD:-agentic_secret}@postgres:5432/${POSTGRES_DB:-agentic_cicd}
+    ports:
+      - "8002:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Audit Service ─────────────────────────────────────────────────────────
+  audit_service:
+    build:
+      context: .
+      dockerfile: services/audit_service/Dockerfile
+    container_name: agentic-audit-service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: audit-service
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentic}:${POSTGRES_PASSWORD:-agentic_secret}@postgres:5432/${POSTGRES_DB:-agentic_cicd}
+    ports:
+      - "8003:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

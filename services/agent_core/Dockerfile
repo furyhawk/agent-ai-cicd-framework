@@ -1,0 +1,26 @@
+# Stage 1 — Install runtime dependencies
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --user \
+    fastapi uvicorn[standard] \
+    "sqlalchemy[asyncio]" asyncpg \
+    "passlib[bcrypt]" pyjwt httpx pydantic
+
+# Stage 2 — Runtime image
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY --from=builder /root/.local /root/.local
+ENV PATH=/root/.local/bin:$PATH
+
+# Copy shared library + this service
+COPY shared/ shared/
+COPY services/agent_core/ services/agent_core/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "services.agent_core.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
