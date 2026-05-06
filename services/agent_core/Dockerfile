@@ -19,7 +19,8 @@ ENV PATH=/root/.local/bin:$PATH
 
 # Copy shared library + this service
 COPY shared/ shared/
-COPY services/agent_core/ services/agent_core/
+# Copy whole services tree so sibling packages are available at runtime
+COPY services/ services/
 
 EXPOSE 8000
 

@@ -19,7 +19,8 @@ ENV PATH=/root/.local/bin:$PATH
 
 # Copy shared library + this service
 COPY shared/ shared/
-COPY services/audit_service/ services/audit_service/
+# Copy whole services tree so sibling packages are available at runtime
+COPY services/ services/
 
 EXPOSE 8000
 

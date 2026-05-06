@@ -19,7 +19,8 @@ ENV PATH=/root/.local/bin:$PATH
 
 # Copy shared library + this service
 COPY shared/ shared/
-COPY services/task_executor/ services/task_executor/
+# Copy entire services folder so sibling packages (e.g. agent_core) are available
+COPY services/ services/
 
 EXPOSE 8000
 
